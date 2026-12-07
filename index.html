@@ -20,6 +20,7 @@
     .brand-mark { width:38px;height:38px;border:1px solid rgba(245,207,131,.42);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:17px;box-shadow:0 0 25px rgba(245,207,131,.12); }
     .eyebrow { color:var(--gold);font-size:10px;letter-spacing:.23em;text-transform:uppercase;margin-bottom:4px; }
     h1 { margin:0;font-size:17px;font-weight:500;letter-spacing:.015em; }
+    .control-toggle,.controls-close { display:none; }
     .control { pointer-events:auto;width:min(300px,calc(100vw - 48px));padding:16px 18px 15px;border:1px solid var(--line);border-radius:13px;background:rgba(10,15,30,.68);backdrop-filter:blur(16px);box-shadow:0 12px 42px rgba(0,0,0,.2); }
     .control-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:11px; }
     .control label { color:#d8e0f6;font-size:12px;letter-spacing:.02em; }
@@ -78,7 +79,19 @@
     .hotspot-label { display:flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid rgba(245,207,131,.62);border-radius:999px;background:rgba(10,15,30,.96);color:#f5cf83;font:600 9px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 8px #000;pointer-events:auto;cursor:pointer; }
     .hotspot-label:hover,.hotspot-label:focus-visible { background:#26304a;border-color:#f5cf83;outline:2px solid rgba(245,207,131,.28);outline-offset:2px; }
     .hotspot-label span { font-size:12px; }
-    @media(max-width:600px) { .topbar{padding:20px 18px;flex-direction:column;gap:18px}.control{align-self:flex-end}.legend{left:18px;bottom:20px}.scale-note{left:18px;bottom:43px;font-size:9px}.hint{right:18px;bottom:120px;font-size:9px}.brand-mark{width:33px;height:33px}.professor-signature-card{right:10px;bottom:10px;width:calc(100vw - 20px);font-size:10px;padding:9px 11px}.sig-links{gap:3px}.sig-sites{font-size:8px;gap:2px 4px} }
+    @media(max-width:600px) {
+      .topbar { padding: max(12px,env(safe-area-inset-top)) 16px 0; align-items:flex-start; gap:12px; }
+      .brand { max-width:calc(100vw - 145px); }
+      .brand-mark { width:33px;height:33px; }
+      h1 { font-size:15px; }
+      .controls-toggle { display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:rgba(10,15,30,.94);color:var(--ink);font:500 12px ui-sans-serif,system-ui,sans-serif;pointer-events:auto; }
+      .control { display:none;position:fixed;z-index:4;top:calc(max(12px,env(safe-area-inset-top)) + 56px);left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));width:auto;max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - 72px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y; }
+      body.controls-open .control { display:block; }
+      .controls-close { display:block;width:100%;min-height:44px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:500 12px ui-sans-serif,system-ui,sans-serif; }
+      .legend{left:18px;bottom:20px}.scale-note{left:18px;bottom:43px;font-size:9px}.hint{right:18px;bottom:120px;font-size:9px}
+      .professor-signature-card{right:10px;bottom:10px;width:calc(100vw - 20px);font-size:10px;padding:9px 11px}
+      .sig-links{gap:3px}.sig-sites{font-size:8px;gap:2px 4px}
+    }
   </style>
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -89,7 +102,7 @@
   <div class="vignette"></div>
   <header class="topbar">
     <div class="brand"><div class="brand-mark">✳</div><div><div class="eyebrow">Atlas celeste Â· I</div><h1>O cosmos geocêntrico</h1></div></div>
-    <div class="control"><div class="control-head"><label for="speed">Velocidade da translação</label><span id="speedValue">1,0×</span></div><input id="speed" type="range" min="0" max="3" step="0.1" value="1" aria-label="Ajustar velocidade da translação"><div class="range-labels"><span>Pausado</span><span>Acelerado</span></div><button id="pauseToggle" class="pause-toggle" type="button" aria-pressed="false">PAUSAR MOVIMENTOS</button><button id="trailToggle" class="trail-toggle" type="button" aria-pressed="false">Mostrar Rastro Orbital</button><button id="viewToggle" class="view-toggle" type="button" aria-pressed="false">Alternar Visão: Terra / Cosmos</button><button id="frameToggle" class="frame-toggle" type="button">Reenquadrar visão</button><button id="labelToggle" class="label-toggle" type="button" aria-pressed="false">Ocultar rótulos</button></div>
+    <button id="controlsToggle" class="controls-toggle" type="button" aria-expanded="false" aria-controls="controlPanel">Controles</button><div id="controlPanel" class="control" aria-label="Controles do modelo geocêntrico"><button id="controlsClose" class="controls-close" type="button">Fechar controles</button><div class="control-head"><label for="speed">Velocidade da translação</label><span id="speedValue">1,0×</span></div><input id="speed" type="range" min="0" max="3" step="0.1" value="1" aria-label="Ajustar velocidade da translação"><div class="range-labels"><span>Pausado</span><span>Acelerado</span></div><button id="pauseToggle" class="pause-toggle" type="button" aria-pressed="false">PAUSAR MOVIMENTOS</button><button id="trailToggle" class="trail-toggle" type="button" aria-pressed="false">Mostrar Rastro Orbital</button><button id="viewToggle" class="view-toggle" type="button" aria-pressed="false">Alternar Visão: Terra / Cosmos</button><button id="frameToggle" class="frame-toggle" type="button">Reenquadrar visão</button><button id="labelToggle" class="label-toggle" type="button" aria-pressed="false">Ocultar rótulos</button></div>
   </header>
   <div class="legend"><i></i>Esferas celestes</div><div class="scale-note">Tamanhos e distâncias sem escala.</div><div class="hint">ARRASTE PARA ORBITAR&nbsp; Â· &nbsp;SCROLL PARA APROXIMAR</div>
   <div id="investigationModal" class="modal-backdrop" role="presentation"><section class="investigation" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalQuestion"><div class="modal-top"><span class="modal-kicker">Caderno de investigação</span><button id="modalClose" class="modal-close" type="button" aria-label="Fechar">×</button></div><h2 id="modalTitle"></h2><p id="modalQuestion"></p><form id="hypothesisForm" name="cosmos-hypothesis" method="POST"><input type="hidden" name="form-name" value="cosmos-hypothesis"><input type="hidden" name="bot-field"><input type="hidden" id="astroField" name="astro"><input type="hidden" id="questionField" name="question"><textarea id="hypothesis" name="hypothesis" placeholder="Escreva sua hipótese..." aria-label="Sua hipótese" required minlength="8"></textarea><div class="modal-actions"><span id="savedStatus" class="saved-status" aria-live="polite"></span><button id="saveHypothesis" class="save-hypothesis" type="submit">Enviar hipótese</button></div><p class="form-note">As respostas serão registradas no formulário do projeto no Netlify.</p></form></section></div>
@@ -157,8 +170,8 @@
     const interactiveBodies={Terra:earth};
     const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.78,48,32),new THREE.MeshBasicMaterial({color:0x4ca8ff,transparent:true,opacity:.1,side:THREE.BackSide}));earthGroup.add(atmosphere);
     const earthLight=new THREE.PointLight(0xb9d4ff,80,100,1.7);earthLight.position.set(4,7,6);scene.add(earthLight);
-    const earthTag=document.createElement('div');earthTag.className='planet-label';earthTag.textContent='Terra';const earthLabel=new CSS2DObject(earthTag);earthLabel.position.set(0,2.15,0);earthGroup.add(earthLabel);
-    const earthHotspotTag=document.createElement('button');earthHotspotTag.type='button';earthHotspotTag.className='hotspot-label';earthHotspotTag.setAttribute('aria-label','Investigar a Terra');earthHotspotTag.innerHTML='<span>◉</span> Investigar';earthHotspotTag.addEventListener('click',event=>{event.stopPropagation();openInvestigation('Terra');});const earthHotspot=new CSS2DObject(earthHotspotTag);earthHotspot.position.set(0,2.55,0);earthGroup.add(earthHotspot);
+    const labelHotspotPairs=[];const earthTag=document.createElement('div');earthTag.className='planet-label';earthTag.textContent='Terra';const earthLabel=new CSS2DObject(earthTag);earthLabel.position.set(0,2.15,0);earthGroup.add(earthLabel);
+    const earthHotspotTag=document.createElement('button');earthHotspotTag.type='button';earthHotspotTag.className='hotspot-label';earthHotspotTag.setAttribute('aria-label','Investigar a Terra');earthHotspotTag.innerHTML='<span>◉</span> Investigar';earthHotspotTag.addEventListener('click',event=>{event.stopPropagation();openInvestigation('Terra');});const earthHotspot=new CSS2DObject(earthHotspotTag);earthHotspot.position.set(0,2.55,0);earthGroup.add(earthHotspot);labelHotspotPairs.push([earthTag,earthHotspotTag]);
 
     const bodies=[
       {name:'Lua',orbit:3.25,size:.34,color:0xcbd2da,speed:1.8,phase:.7,rough:.9},
@@ -208,8 +221,16 @@
       if(b.banded){const texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=128;const c=texCanvas.getContext('2d');const bands=['#c9a77b','#ead6b4','#b7835e','#f0dfc2','#a97759','#e4c59d','#c4966e','#efdbb7'];let y=0;while(y<128){const height=7+Math.random()*20;c.fillStyle=bands[Math.floor(Math.random()*bands.length)];c.fillRect(0,y,512,height);y+=height;}const tex=new THREE.CanvasTexture(texCanvas);tex.colorSpace=THREE.SRGBColorSpace;mesh.material.map=tex;mesh.material.color.set(0xffffff);mesh.material.needsUpdate=true;}
       if(b.ring){const ring=new THREE.Mesh(new THREE.RingGeometry(b.size*1.27,b.size*2.05,96),new THREE.MeshStandardMaterial({color:0xd8c59a,side:THREE.DoubleSide,transparent:true,opacity:.72,roughness:.9}));ring.rotation.x=Math.PI/2.55;mesh.add(ring);const ring2=new THREE.Mesh(new THREE.RingGeometry(b.size*1.4,b.size*1.62,96),new THREE.MeshStandardMaterial({color:0xf0dfbb,side:THREE.DoubleSide,transparent:true,opacity:.55}));ring2.rotation.copy(ring.rotation);mesh.add(ring2);}
       const tag=document.createElement('div');tag.className='planet-label';tag.textContent=b.name;const label=new CSS2DObject(tag);label.position.set(0,b.size+.32,0);mesh.add(label);
-      const hotspotTag=document.createElement('button');hotspotTag.type='button';hotspotTag.className='hotspot-label';hotspotTag.setAttribute('aria-label','Investigar '+b.name);hotspotTag.innerHTML='<span>◉</span> Investigar';hotspotTag.addEventListener('click',event=>{event.stopPropagation();openInvestigation(b.name);});const hotspot=new CSS2DObject(hotspotTag);hotspot.position.set(0,b.size+.72,0);mesh.add(hotspot);
+      const hotspotTag=document.createElement('button');hotspotTag.type='button';hotspotTag.className='hotspot-label';hotspotTag.setAttribute('aria-label','Investigar '+b.name);hotspotTag.innerHTML='<span>◉</span> Investigar';hotspotTag.addEventListener('click',event=>{event.stopPropagation();openInvestigation(b.name);});const hotspot=new CSS2DObject(hotspotTag);hotspot.position.set(0,b.size+.72,0);mesh.add(hotspot);labelHotspotPairs.push([tag,hotspotTag]);
     });
+    const controlsPanel=document.querySelector('#controlPanel'),controlsToggle=document.querySelector('#controlsToggle'),controlsClose=document.querySelector('#controlsClose'),mobileControls=matchMedia('(max-width:600px)');
+    function syncControlsPanel(){const open=!mobileControls.matches||document.body.classList.contains('controls-open');controlsToggle.setAttribute('aria-expanded',String(open));controlsToggle.textContent=open?'Fechar controles':'Controles';controlsPanel.setAttribute('aria-hidden',String(!open));}
+    function setControlsPanelOpen(open){document.body.classList.toggle('controls-open',open);syncControlsPanel();}
+    controlsToggle.addEventListener('click',()=>setControlsPanelOpen(!document.body.classList.contains('controls-open')));
+    controlsClose.addEventListener('click',()=>setControlsPanelOpen(false));
+    mobileControls.addEventListener('change',()=>{if(!mobileControls.matches)document.body.classList.remove('controls-open');syncControlsPanel();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mobileControls.matches&&document.body.classList.contains('controls-open'))setControlsPanelOpen(false);});
+    syncControlsPanel();
     const slider=document.querySelector('#speed'),speedValue=document.querySelector('#speedValue'),pauseToggle=document.querySelector('#pauseToggle');let speed=1,lastMovingSpeed=1,motionPaused=false;
     function syncPauseControl(){pauseToggle.setAttribute('aria-pressed',String(motionPaused));pauseToggle.textContent=motionPaused?'RETOMAR MOVIMENTOS':'PAUSAR MOVIMENTOS';}
     function updateSlider(){speed=Number(slider.value);if(speed>0)lastMovingSpeed=speed;motionPaused=speed===0;syncPauseControl();speedValue.textContent=speed.toFixed(1).replace('.',',')+'×';const p=(speed/3)*100;slider.style.background=`linear-gradient(90deg,#f5cf83 0%,#f5cf83 ${p}%,rgba(172,188,222,.24) ${p}%)`;}
@@ -285,11 +306,26 @@
       if(!Object.keys(interactiveBodies).length)return;pointer.x=event.clientX/innerWidth*2-1;pointer.y=-(event.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);
       renderer.domElement.classList.toggle('clickable-astro',raycaster.intersectObjects(Object.values(interactiveBodies),false).length>0);
     });
+    function separateHotspotLabels(){
+      const corrections=[];
+      for(const [nameLabel,hotspot] of labelHotspotPairs){
+        hotspot.style.translate='none';
+        const nameRect=nameLabel.getBoundingClientRect(),hotspotRect=hotspot.getBoundingClientRect();
+        const overlapX=Math.min(nameRect.right,hotspotRect.right)-Math.max(nameRect.left,hotspotRect.left);
+        const overlapY=Math.min(nameRect.bottom,hotspotRect.bottom)-Math.max(nameRect.top,hotspotRect.top);
+        if(overlapX>2&&overlapY>2){
+          const hotspotBelow=nameRect.top+nameRect.height/2<=hotspotRect.top+hotspotRect.height/2;
+          const shiftY=hotspotBelow?nameRect.bottom-hotspotRect.top+6:nameRect.top-hotspotRect.bottom-6;
+          corrections.push([hotspot,shiftY]);
+        }
+      }
+      for(const [hotspot,shiftY] of corrections)hotspot.style.translate=`0 ${shiftY}px`;
+    }
     const clock=new THREE.Clock();
     function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(!motionPaused)moving.forEach(({pivot,mesh,speed:rate,epicycleGroup,epicycleSpeed})=>{pivot.rotation.y+=dt*speed*rate*.16;if(epicycleGroup)epicycleGroup.rotation.y+=dt*speed*epicycleSpeed*.16;mesh.rotation.y+=dt*.15;});
       if(cameraTransition){const t=Math.min(cameraTransition.elapsed/cameraTransition.duration,1),eased=t*t*(3-2*t);camera.position.lerpVectors(cameraTransition.fromPosition,cameraTransition.toPosition,eased);const target=new THREE.Vector3().lerpVectors(cameraTransition.fromTarget,cameraTransition.toTarget,eased);camera.lookAt(target);cameraTransition.elapsed+=dt;if(t>=1){controls.target.copy(cameraTransition.toTarget);cameraTransition=null;controls.enabled=true;controls.update();}}
       if(!motionPaused&&marsTrailLine?.visible){marsTrailElapsed+=dt;if(marsTrailElapsed>=.018){marsTrailElapsed=0;const mars=moving.find(item=>item.epicycleGroup);if(mars){const point=new THREE.Vector3();mars.mesh.getWorldPosition(point);marsTrailPoints.push(point);if(marsTrailPoints.length>1100)marsTrailPoints.shift();marsTrailLine.geometry.dispose();marsTrailLine.geometry=new THREE.BufferGeometry().setFromPoints(marsTrailPoints);}}}
-      if(!motionPaused){earth.rotation.y+=dt*.06;stars.rotation.y+=dt*.0007;}if(controls.enabled)controls.update();renderer.render(scene,camera);labels.render(scene,camera);}
+      if(!motionPaused){earth.rotation.y+=dt*.06;stars.rotation.y+=dt*.0007;}if(controls.enabled)controls.update();renderer.render(scene,camera);labels.render(scene,camera);separateHotspotLabels();}
     animate();
     addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);labels.setSize(innerWidth,innerHeight);});
     if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('PWA não registrada:',error));
